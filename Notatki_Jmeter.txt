@@ -191,7 +191,7 @@ Można też dodać Listener "Assertion Results"
 
 wizdler - rozszerzenie dla chrome, które pomaga tworzyć requesty w WSDL
 
-jtl
+jtl, dashboard
 
 
 
