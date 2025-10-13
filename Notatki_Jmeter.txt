@@ -1,0 +1,206 @@
+Notatki Jmeter 
+1. Nie zamykać terminala po uruchomieniu Jmeter
+2. Ramp-up period - czas w jakim jmeter powinien uruchomić wątki
+3. Loop count - ilość iteracji
+4. Żeby dodać http request robimy Add -> Sampler -> Http request 
+5. Żeby dodać raport robimy Add -> Listener
+6. Sample time - różnica między czasem wysyłania żądania a czasem otrzymania odpowiedzi
+7. Latency - różnica między czasem wysyłania żądania a czasem rozpoczęcia :) otrzymywania odpowiedzi
+8. jedna miotła - usuwa rezultaty z konkretnego listnera
+9. dwie miotły - czyszczą wszystkie rezultaty
+10. Trójkącik żółty z wykrzyknikiem po prawej górnej stronie ekranu pokazuje logi jak klikniesz
+
+How to create a first Jmeter test
+1. Create z TestPlan
+2. Create a Thread Group (Users)
+3. Add a Sampler (http)
+4. Add listeners
+5. Run test :)
+
+Performance is measured / understood by:
+- response time -> time the application takes to respond to our request = Request Time + Processing Time + Response Time (request and response time depends on the Network Latency - which is time it takes the data to travel throughout the network)
+- throughput -> can be measured in two ways: 
+1. number of transactions (request/response) / unit of time (miliseconds/seconds)
+2. (K)bytes (sent/received) / unit of time (miliseconds/seconds)
+- reliability - how well the application handels and detects errors (the less the better)
+Number of errors / Number of Requests
+- scalability - tell us how well the system expands its capacity in terms of response time & throughput & percentage of errors when additional resources are added
+we can have:
+1. Vertical scalability (by adding more memory and additional CPUs
+2. Horizontal scalability (by adding servers to a cluster)
+
+Performance testing proces:
+1. Design and build tests
+2. Prepare test environment simillar to PROD
+3. Run the tests (monitor server logs and test results to see if everything is going ok)
+4. Analyze the results
+5. Optimize i.e. increase the memory 
+6. Retest after the optimization - compare results 
+
+There are two ways to generate load:
+1. By increasing the no of users that access the application in the same time
+2. By increasing the no of requests the application has to handle independently of the no of users
+
+JMeter features:
+- Test different type of servers or resources
+- Define variables
+- Process requests and responses
+- Record tests from browsers
+- Extensible (by plugins)
+
+
+Performance test types:
+- smoke tests - żeby sprawdzić, czy dany test / scenariusz w ogóle działa
+- load test - validate the performance of the application for a specific load level
+- stress test - to know the performance limit of the application
+- spike test - monitor the behavior of application during the sudden change of load
+- endurance test - to detect memory for connection leaks in the application
+
+How JMeter works:
+
+Jmeter is not a browser it works at the protocol level 
+
+Simulate users:
+One thread ---> One user
+(it uses Java threads to simulate users)
+Jmeter creates threads to simulate users
+JMeter Test Execution:
+Create request ---> Save response ---> Collect data (in real time and at the end of the test)
+
+Reccommended plugins:
+- Custom Thread Groups
+- 3 Basics Graphs
+- Throughput Shaping Timer
+- Dummy Sampler
+(pluginy ściągamy z https://jmeter-plugins.org/wiki/PluginsManager/)
+
+
+Custom Thread Groups provides:
+Adds new Thread Groups:
+- Stepping Thread Group
+- Ultimate Thread Group
+- Concurrency Thread Group
+- Arrivals Thread Group
+- Free-Form Arrivals Thread Group
+
+3 Basics Graphs provides real time graphs for:
+- Average response Times
+- Active Threads
+- Successful/Failed Transactions
+
+Throughput Shaping Timer automatically configures the exact number of threads and delays to produce the desired number of requests per second (A plugin to set desired hits/s (RPS) schedule 
+
+Dummy Sampler generates sample values to quickly test of debug a script 
+Debugging sampler that just generates result as you specified. Very convenient to debug your complex scripts 
+
+Configuring a Test Plan
+
+TEST PLAN - the root element of a test, where its overall settings are specified and all the other elements are contained
+THREAD GROUP - controls the numer of threads (users) JMeter will use to execute your test 
+CONFIGURATION ELEMENTS - are used to set up default configurations and variables for later use 
+CONTROLLERS - there are two types of controlers:
+1. Logic Controllers
+2. Samplers
+TIMER - Introduces a delay (pause) between requests
+Timers are only processed in conjunction with a sampler. If there are no samplers in a scope of a timer they will not be executed
+If you have more than one timer JMeter takes the sum of the timers and makes a pause of that amount of time before executing the samplers to which the timers apply
+ASSERTIONS can be added at the Thread Group / Controller / Sampler level and they will apply to all the samplers in the tree scope
+(więc jak mamy np. w drzewku w JMeter Transaction Controller i dwa samplery pod tym Controllerem np. "Home Request" & "Catalogue request" to asercja się odpali dla tych dwóch samplerów z tej gałęzi drzewka)
+LISTENER - listen to responses and aggregate metrics (can be added at any tree level, however they will collect the elements from the "at" and "below" level 
+
+Running the test
+Start - run selected thread groups with timers
+Start no pauses - run selected thread groups without timers
+
+IMPORTANT APPLICATION PERFORMANCE METRICS:
+1. Response Time
+2. Throughput - numer of transactions / kilobytes per second
+3. Error rate
+
+IMPORTANT SERVER PERFORMANCE METRICS (in terms of resource utilization):
+1. CPU
+2. Memory
+3. Network 
+
+To monitor server results you need to use the PerfMon plugin
+
+HOW TO ADD A TEST FOR A SOAP API
+You can use a template:
+File -> Templates -> z listy rozwijanej wybrać Building a SOAP WebService TestPlan
+
+Takie elementy jak: "User Defined Variables" albo "HTTP Request Default" można tez  manualnie dodawać do TestPlan
+np. Test Plan -> Add -> Config Element -> HTTP Request Default (ten HTTP Request Default to raczej bym dodawała jak w teście jest kilka requestów do różnych endpointów)
+
+przykładowy wsdl: http://www.dneonline.com/calculator.asmx?WSDL
+w Sampler -> HTTP Request w polu Server Name or IP dajemy wsdl
+potem się go modyfikuje
+w polu "Protocol" jak wsdl ma "http" - psikutas bez s, to pole "Protocol" może zostać puste, a jak jest s to wrzucamy "https"
+w polu Server Name or IP zostaje "base path"
+w polu "Path" wrzucamy endpoint ale bez znaku ? i WSDL
+w polu "Body Data" wrzucamy request
+żeby dodać Header'y do Samplera robimy: HTTP Request -> Add -> Config Element -> HTTP Header Manager
+żeby dodać autoryzację do Samplera robimy: HTTP Request -> Add -> Config Element -> HTTP Authorization Manager
+żeby dodać asercję do Samplera robimy: HTTP Request -> Add -> Assertions
+żeby dodać Listener robimy: Thread Group -> Add -> Listener
+i teraz dodawanie Header'ów:
+w tym całym HTTP Header Manager robimy Add i uzupełniamy np. 
+Name : "Content-Type", Value : "text/xml; charset=utf-8"
+Name : "SOAPAction", Value : "http://tempuri.org/Add"
+
+Jak chcemy, żeby HTTP Header Manager, HTTP Authorization Manager i Assertions odnosiły się do kilku requestów dodanych do Thread Group to musimy je umieścić nie jako "dzieci" Samplera HTTP Request tylko bezpośrednio pod Thread Group
+
+Można też dodać Listener - "Assertion Results"
+
+HOW TO ADD A TEST FOR A REST API
+You can use a template:
+File -> Templates 
+
+albo manualnie:
+Thread Group -> Add -> Sampler -> HTTP Request
+
+przykładowy base url w przykładowym API do testów REST z YouTube
+https://reqres.in/
+przykładowy url dla operacji GET w przykładowym API do testów REST z YouTube
+https://reqres.in/api/users?page=2
+w polu "Protocol" jak url ma "http" - psikutas bez s, to pole "Protocol" może zostać puste, a jak jest s to wrzucamy "https"
+w polu Server Name or IP zostaje "base path", czyli "regres.in"
+w polu "Path" wrzucamy endpoint czyli "/api/users"
+w sekcji "Parameters" dodajemy: Name : "page", Value: "2"
+żeby dodać Header'y do Samplera robimy: HTTP Request -> Add -> Config Element -> HTTP Header Manager
+żeby dodać Autoryzację do Samplera robimy: HTTP Request -> Add -> Config Element -> HTTP Authorization Manager
+żeby dodać Listener robimy: Thread Group -> Add -> Listener (np. "View Results Tree" albo "View Results in Table"
+Jak chcemy, żeby HTTP Header Manager, HTTP Authorization Manager i Assertions odnosiły się do kilku requestów dodanych do Thread Group to musimy je umieścić nie jako "dzieci" Samplera HTTP Request tylko bezpośrednio pod Thread Group
+"View Results Tree" podobno zużywa dużo zasobów, i jest opcja, żeby kliknąć na tego Listnera prawym przyciskiem myszy i zrobić "disable"
+W "View Results Tree" możemy podejrzeć jak wyglądał nasz request i co przyszło w responsie
+
+przykładowy url dla operacji GET w przykładowym API do testów REST z YouTube
+https://reqres.in/api/users
+w polu "Protocol" jak url ma "http" - psikutas bez s, to pole "Protocol" może zostać puste, a jak jest s to wrzucamy "https"
+w polu Server Name or IP zostaje "base path", czyli "regres.in"
+w polu "Path" wrzucamy endpoint czyli "/api/users"
+w sekcji "Body Data" wrzucamy nasze body np.
+{
+    "name": "morpheus",
+    "job": "leader"
+}
+żeby dodać Header'y do Samplera robimy: HTTP Request -> Add -> Config Element -> HTTP Header Manager
+żeby dodać Autoryzację do Samplera robimy: HTTP Request -> Add -> Config Element -> HTTP Authorization Manager
+Można też dodać Listener "Assertion Results" 
+
+
+
+wizdler - rozszerzenie dla chrome, które pomaga tworzyć requesty w WSDL
+
+
+
+
+
+
+
+
+
+
+
+
+
+
