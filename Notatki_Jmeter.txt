@@ -193,6 +193,8 @@ wizdler - rozszerzenie dla chrome, które pomaga tworzyć requesty w WSDL
 
 jtl, dashboard
 
+dupa
+
 
 
 
