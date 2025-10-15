@@ -1,4 +1,0 @@
-How to run a JMeter test from the command line
-Open a terminal or command prompt.
-Navigate to the directory where the JMeter executable file is located. In our case, the file is inside the JMeter's bin directory /opt/jmeter/bin . ...
-Enter the following command to run the test: jmeter -n -t /path/to/your/test.
