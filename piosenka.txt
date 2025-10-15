@@ -1,7 +1,7 @@
-refren_1
+refren
 
 zwrotka_1
 
-refren_2
+refren
 
 zwrotka_2
