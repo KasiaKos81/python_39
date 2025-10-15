@@ -5,7 +5,7 @@ maslo
 jajka
 cukier
 maka
-jablka
+jablka2
 
 robot
 piekarnik
